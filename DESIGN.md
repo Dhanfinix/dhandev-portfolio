@@ -1,6 +1,6 @@
 # Tactile Swiss Utility
 Personal design philosophy / v1.0
-Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
+Dial: ENERGY 2 / RHYTHM 3 / MOTION 2
 
 **Quiet Intelligence** is the underlying interaction philosophy: sophisticated software should feel effortless to use.
 

@@ -15,7 +15,7 @@ export function SiteFooter({ compact = false }: SiteFooterProps) {
           </p>
           <a
             href={siteConfig.links.email}
-            className="font-mono text-[12px] leading-[18px] text-primary hover:underline underline-offset-4"
+            className="font-mono text-[12px] leading-[18px] text-primary hover:underline underline-offset-4 min-h-[44px] inline-flex items-center"
           >
             {siteConfig.email}
           </a>

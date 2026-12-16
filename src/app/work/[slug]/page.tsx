@@ -45,11 +45,11 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
     <div className="min-h-screen flex flex-col">
       <SiteHeader variant="detail" />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* Editorial Article Header */}
         <section className="max-w-[1000px] mx-auto px-6 md:px-8 pt-14 pb-12">
           <div className="flex flex-col gap-4 mb-10">
-            <h1 className="font-display text-[36px] leading-[40px] md:text-[64px] md:leading-[68px] tracking-[-0.02em] text-primary">
+            <h1 className="font-display text-[clamp(2.25rem,5.2vw,4rem)] leading-[1.06] tracking-[-0.02em] text-primary">
               {frontmatter.title}
             </h1>
             <p className="text-[18px] leading-[29px] text-on-surface-muted max-w-2xl text-pretty">
@@ -60,23 +60,19 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
           {/* Horizontal Metadata Strip */}
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-6 border-t border-b border-outline">
             <div className="flex flex-col gap-1">
-              <dt className="font-mono text-[12px] text-on-surface-muted uppercase">
-                Platform
-              </dt>
+              <dt className="text-[13px] text-on-surface-muted">Platform</dt>
               <dd className="text-[14px] leading-[22px] text-on-surface">
                 {frontmatter.platform}
               </dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="font-mono text-[12px] text-on-surface-muted uppercase">
-                Role
-              </dt>
+              <dt className="text-[13px] text-on-surface-muted">Role</dt>
               <dd className="text-[14px] leading-[22px] text-on-surface">
                 {frontmatter.role}
               </dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="font-mono text-[12px] text-on-surface-muted uppercase">
+              <dt className="text-[13px] text-on-surface-muted">
                 Architecture
               </dt>
               <dd className="font-mono text-[12px] leading-[18px] text-on-surface">
@@ -84,15 +80,13 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
               </dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="font-mono text-[12px] text-on-surface-muted uppercase">
-                Links
-              </dt>
-              <dd className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
+              <dt className="text-[13px] text-on-surface-muted">Links</dt>
+              <dd className="flex flex-wrap items-center gap-x-4 gap-y-0 min-w-0">
                 <a
                   href={frontmatter.primaryExternalLink.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[13px] font-medium text-primary hover:underline underline-offset-4"
+                  className="text-[13px] font-medium text-primary hover:underline underline-offset-4 active:opacity-80 min-h-[44px] inline-flex items-center"
                 >
                   {frontmatter.primaryExternalLink.label}
                 </a>
@@ -101,7 +95,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
                     href={frontmatter.secondaryExternalLink.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[13px] font-medium text-on-surface hover:text-primary hover:underline underline-offset-4"
+                    className="text-[13px] font-medium text-on-surface hover:text-primary hover:underline underline-offset-4 active:opacity-80 min-h-[44px] inline-flex items-center"
                   >
                     {frontmatter.secondaryExternalLink.label}
                   </a>
@@ -126,7 +120,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
                 </div>
 
                 <div className="md:col-span-7 flex flex-col gap-4">
-                  <span className="font-mono text-[12px] leading-[18px] text-on-surface-muted uppercase">
+                  <span className="text-[13px] font-medium text-on-surface-muted">
                     {frontmatter.heroEyebrow}
                   </span>
                   <h2 className="font-display text-[28px] md:text-[32px] leading-[36px] md:leading-[38px] tracking-[-0.01em] text-primary">
@@ -137,7 +131,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-outline">
                     <div>
-                      <p className="font-mono text-[12px] text-on-surface-muted uppercase">
+                      <p className="text-[13px] text-on-surface-muted">
                         {frontmatter.heroSpecLeftLabel}
                       </p>
                       <p className="text-[14px] leading-[22px] text-on-surface">
@@ -145,7 +139,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
                       </p>
                     </div>
                     <div>
-                      <p className="font-mono text-[12px] text-on-surface-muted uppercase">
+                      <p className="text-[13px] text-on-surface-muted">
                         {frontmatter.heroSpecRightLabel}
                       </p>
                       <p className="text-[14px] leading-[22px] text-on-surface">
@@ -175,16 +169,16 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
             <section className="pt-8 mt-8 border-t border-outline">
               <Link
                 href={`/work/${nextWork.slug}`}
-                className="block bg-surface-paper border border-outline rounded-[10px] p-6 hover:border-primary transition-colors duration-[180ms]"
+                className="block bg-surface-paper border border-control-border rounded-[10px] p-6 hover:border-primary active:bg-surface-tinted transition-colors duration-[180ms]"
               >
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <span className="font-mono text-[12px] leading-[18px] text-on-surface-muted">
-                      Next Case Study
+                    <span className="text-[13px] text-on-surface-muted">
+                      Next case study
                     </span>
-                    <h3 className="font-display text-[28px] md:text-[32px] leading-[36px] text-primary">
+                    <h2 className="font-display text-[28px] md:text-[32px] leading-[36px] text-primary">
                       {nextWork.title}
-                    </h3>
+                    </h2>
                     <p className="text-[14px] leading-[22px] text-on-surface-muted">
                       {nextWork.meta}
                     </p>

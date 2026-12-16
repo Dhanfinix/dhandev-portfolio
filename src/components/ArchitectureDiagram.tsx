@@ -67,8 +67,18 @@ export function ArchitectureDiagram({ slug }: { slug: WorkSlug }) {
                 width="132"
                 height="68"
                 rx="6"
-                fill={isHighlighted ? "#EDEAE3" : index === 0 ? "#FAF9F6" : "#FFFFFF"}
-                stroke={isHighlighted ? "#14367A" : "#252525"}
+                fill={
+                  isHighlighted
+                    ? "var(--color-surface-tinted)"
+                    : index === 0
+                      ? "var(--color-surface)"
+                      : "var(--color-surface-paper)"
+                }
+                stroke={
+                  isHighlighted
+                    ? "var(--color-primary)"
+                    : "var(--color-on-surface)"
+                }
                 strokeWidth={isHighlighted ? "1.3" : "1"}
               />
               <text
@@ -78,7 +88,11 @@ export function ArchitectureDiagram({ slug }: { slug: WorkSlug }) {
                 fontFamily="var(--font-inter), Inter, sans-serif"
                 fontSize="12"
                 fontWeight="600"
-                fill={isHighlighted ? "#14367A" : "#252525"}
+                fill={
+                  isHighlighted
+                    ? "var(--color-primary)"
+                    : "var(--color-on-surface)"
+                }
               >
                 {node.title}
               </text>
@@ -88,7 +102,7 @@ export function ArchitectureDiagram({ slug }: { slug: WorkSlug }) {
                 textAnchor="middle"
                 fontFamily="var(--font-ibm-plex-mono), monospace"
                 fontSize="10"
-                fill="#64635C"
+                fill="var(--color-on-surface-muted)"
               >
                 {node.subtitle}
               </text>
@@ -100,12 +114,12 @@ export function ArchitectureDiagram({ slug }: { slug: WorkSlug }) {
                     y1="56"
                     x2={x + 156}
                     y2="56"
-                    stroke="#252525"
+                    stroke="var(--color-on-surface)"
                     strokeWidth="1.2"
                   />
                   <polygon
                     points={`${x + 156},52 ${x + 164},56 ${x + 156},60`}
-                    fill="#252525"
+                    fill="var(--color-on-surface)"
                   />
                 </>
               )}

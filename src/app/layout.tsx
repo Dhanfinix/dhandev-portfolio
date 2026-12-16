@@ -53,6 +53,12 @@ export default function RootLayout({
       className={`${playfair.variable} ${inter.variable} ${ibmPlexMono.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-surface text-on-surface font-body selection:bg-accent-tint selection:text-accent">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:inline-flex focus:items-center focus:min-h-[44px] focus:px-4 focus:py-2 focus:rounded-[6px] focus:bg-primary focus:text-on-primary focus:text-[14px] focus:font-medium print:hidden"
+        >
+          Skip to main content
+        </a>
         {children}
       </body>
     </html>

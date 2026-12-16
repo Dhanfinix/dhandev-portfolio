@@ -97,7 +97,7 @@ export function SiteHeader({ variant = "home" }: SiteHeaderProps) {
           </a>
           <Link
             href="/resume"
-            className="inline-flex items-center justify-center min-h-[44px] bg-surface-paper text-on-surface border border-control-border px-4 py-2 rounded-[6px] text-[13px] font-medium hover:border-primary hover:text-primary transition-colors duration-[180ms]"
+            className="inline-flex items-center justify-center min-h-[44px] bg-surface-paper text-on-surface border border-control-border px-4 py-2 rounded-[6px] text-[13px] font-medium hover:border-primary hover:text-primary active:bg-surface-tinted transition-colors duration-[180ms]"
           >
             Resume
           </Link>
@@ -109,12 +109,12 @@ export function SiteHeader({ variant = "home" }: SiteHeaderProps) {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-[6px] border border-control-border bg-surface-paper text-on-surface hover:border-primary transition-colors duration-[180ms]"
+          className="md:hidden inline-flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-[6px] border border-control-border bg-surface-paper text-on-surface text-[13px] font-medium hover:border-primary hover:text-primary active:bg-surface-tinted transition-colors duration-[180ms]"
         >
           {mobileOpen ? (
             <svg
-              width="20"
-              height="20"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -128,8 +128,8 @@ export function SiteHeader({ variant = "home" }: SiteHeaderProps) {
             </svg>
           ) : (
             <svg
-              width="20"
-              height="20"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -143,6 +143,7 @@ export function SiteHeader({ variant = "home" }: SiteHeaderProps) {
               <line x1="4" x2="20" y1="18" y2="18" />
             </svg>
           )}
+          <span>{mobileOpen ? "Close" : "Menu"}</span>
         </button>
       </div>
 
@@ -184,7 +185,7 @@ export function SiteHeader({ variant = "home" }: SiteHeaderProps) {
             <Link
               href="/resume"
               onClick={() => setMobileOpen(false)}
-              className="mt-1 inline-flex items-center justify-center min-h-[44px] bg-surface-paper text-on-surface border border-control-border px-4 py-2 rounded-[6px] text-[13px] font-medium w-fit hover:border-primary hover:text-primary"
+              className="mt-1 inline-flex items-center justify-center min-h-[44px] bg-surface-paper text-on-surface border border-control-border px-4 py-2 rounded-[6px] text-[13px] font-medium w-fit hover:border-primary hover:text-primary active:bg-surface-tinted"
             >
               Resume
             </Link>

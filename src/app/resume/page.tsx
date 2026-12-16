@@ -18,12 +18,15 @@ export default function ResumePage() {
         <SiteHeader variant="detail" />
       </div>
 
-      <main className="flex-1 max-w-[920px] w-full mx-auto px-6 md:px-10 py-10 md:py-14 print:max-w-none print:px-0 print:py-0">
+      <main
+        id="main-content"
+        className="flex-1 max-w-[920px] w-full mx-auto px-6 md:px-10 py-10 md:py-14 print:max-w-none print:px-0 print:py-0"
+      >
         {/* Top Action Bar (hidden when printing) */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-outline print:hidden">
           <div>
-            <p className="font-mono text-[12px] text-on-surface-muted uppercase">
-              Curriculum Vitae · A4 Print-Ready
+            <p className="text-[13px] font-medium text-on-surface-muted">
+              Curriculum vitae · A4 print-ready
             </p>
             <p className="text-[14px] text-on-surface-muted">
               Optimized for direct PDF export via browser print dialog.
@@ -45,20 +48,20 @@ export default function ResumePage() {
               </p>
             </div>
 
-            <div className="flex flex-col md:items-end gap-0.5 font-mono text-[12px] leading-[18px] text-on-surface-muted print:text-[11px]">
+            <div className="flex flex-col md:items-end gap-0 font-mono text-[12px] leading-[18px] text-on-surface-muted print:gap-0.5 print:text-[11px]">
               <span>{resumeData.location}</span>
               <a
                 href={`mailto:${resumeData.email}`}
-                className="text-primary hover:underline underline-offset-4"
+                className="text-primary hover:underline underline-offset-4 min-h-[44px] inline-flex items-center print:min-h-0"
               >
                 {resumeData.email}
               </a>
-              <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+              <div className="flex flex-wrap gap-x-4 gap-y-0">
                 <a
                   href={`https://${resumeData.github}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-primary"
+                  className="hover:text-primary min-h-[44px] inline-flex items-center print:min-h-0"
                 >
                   {resumeData.github}
                 </a>
@@ -66,7 +69,7 @@ export default function ResumePage() {
                   href={`https://${resumeData.linkedin}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-primary"
+                  className="hover:text-primary min-h-[44px] inline-flex items-center print:min-h-0"
                 >
                   {resumeData.linkedin}
                 </a>
@@ -76,7 +79,7 @@ export default function ResumePage() {
 
           {/* Summary */}
           <section className="py-6 border-b border-outline print:py-4">
-            <h2 className="font-mono text-[12px] font-medium text-on-surface-muted uppercase tracking-[0.04em] mb-2">
+            <h2 className="text-[13px] font-medium text-on-surface-muted mb-2">
               Summary
             </h2>
             <p className="text-[15px] leading-[24px] text-on-surface text-pretty print:text-[13px] print:leading-[20px]">
@@ -86,8 +89,8 @@ export default function ResumePage() {
 
           {/* Experience */}
           <section className="py-6 border-b border-outline print:py-4">
-            <h2 className="font-mono text-[12px] font-medium text-on-surface-muted uppercase tracking-[0.04em] mb-4 print:mb-3">
-              Professional Experience
+            <h2 className="text-[13px] font-medium text-on-surface-muted mb-4 print:mb-3">
+              Professional experience
             </h2>
 
             <div className="flex flex-col gap-6 print:gap-4">
@@ -106,7 +109,10 @@ export default function ResumePage() {
 
                   <div className="flex flex-col gap-4 pl-3 border-l border-outline print:gap-2.5">
                     {org.roles.map((role) => (
-                      <div key={`${role.title}-${role.period}`} className="flex flex-col gap-1">
+                      <div
+                        key={`${role.title}-${role.period}`}
+                        className="flex flex-col gap-1 print:break-inside-avoid"
+                      >
                         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                           <p className="text-[15px] font-semibold text-on-surface print:text-[13.5px]">
                             {role.title}{" "}
@@ -133,20 +139,20 @@ export default function ResumePage() {
 
           {/* Selected Independent AI-Assisted Products */}
           <section className="py-6 border-b border-outline print:py-4">
-            <h2 className="font-mono text-[12px] font-medium text-on-surface-muted uppercase tracking-[0.04em] mb-4 print:mb-3">
-              Selected Independent Products ({resumeData.handle})
+            <h2 className="text-[13px] font-medium text-on-surface-muted mb-4 print:mb-3">
+              Selected independent products ({resumeData.handle})
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 print:grid-cols-2 print:gap-3">
               {resumeData.selectedProducts.map((product) => (
                 <div
                   key={product.slug}
-                  className="border border-outline rounded-[6px] p-4 bg-surface/50 print:bg-white print:p-3"
+                  className="border border-outline rounded-[6px] p-4 bg-surface/50 print:bg-white print:p-3 print:break-inside-avoid"
                 >
-                  <div className="flex items-baseline justify-between gap-2 mb-1">
+                  <div className="flex items-baseline justify-between gap-2 mb-0.5">
                     <Link
                       href={`/work/${product.slug}`}
-                      className="text-[15px] font-semibold text-primary hover:underline underline-offset-4 print:text-[13.5px]"
+                      className="text-[15px] font-semibold text-primary hover:underline underline-offset-4 min-h-[44px] inline-flex items-center print:min-h-0 print:text-[13.5px]"
                     >
                       {product.name}
                     </Link>
@@ -163,9 +169,9 @@ export default function ResumePage() {
           </section>
 
           {/* Technical Skills */}
-          <section className="py-6 border-b border-outline print:py-4">
-            <h2 className="font-mono text-[12px] font-medium text-on-surface-muted uppercase tracking-[0.04em] mb-3">
-              Technical Skills
+          <section className="py-6 border-b border-outline print:py-4 print:break-inside-avoid">
+            <h2 className="text-[13px] font-medium text-on-surface-muted mb-3">
+              Technical skills
             </h2>
 
             <dl className="flex flex-col gap-2.5 print:gap-1.5">
@@ -186,9 +192,9 @@ export default function ResumePage() {
           </section>
 
           {/* Education & Certifications */}
-          <section className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-6 print:pt-4 print:grid-cols-2 print:gap-4">
+          <section className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-6 print:pt-4 print:grid-cols-2 print:gap-4 print:break-inside-avoid">
             <div>
-              <h2 className="font-mono text-[12px] font-medium text-on-surface-muted uppercase tracking-[0.04em] mb-3">
+              <h2 className="text-[13px] font-medium text-on-surface-muted mb-3">
                 Education
               </h2>
               {resumeData.education.map((edu) => (
@@ -210,7 +216,7 @@ export default function ResumePage() {
             </div>
 
             <div>
-              <h2 className="font-mono text-[12px] font-medium text-on-surface-muted uppercase tracking-[0.04em] mb-3">
+              <h2 className="text-[13px] font-medium text-on-surface-muted mb-3">
                 Certifications
               </h2>
               <div className="flex flex-col gap-3 print:gap-2">

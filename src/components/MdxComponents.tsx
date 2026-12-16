@@ -13,7 +13,7 @@ export function WorkflowComparison({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-4">
       <div className="bg-surface-paper border border-outline rounded-[10px] p-6 flex flex-col gap-3">
-        <span className="font-mono text-[12px] leading-[18px] text-on-surface-muted uppercase tracking-[0.02em]">
+        <span className="text-[13px] font-medium text-on-surface-muted">
           Accelerated with AI
         </span>
         <ul className="space-y-2.5 text-[14px] leading-[22px] text-on-surface list-disc pl-4 marker:text-on-surface-muted">
@@ -24,8 +24,8 @@ export function WorkflowComparison({
       </div>
 
       <div className="bg-surface-paper border border-outline rounded-[10px] p-6 flex flex-col gap-3">
-        <span className="font-mono text-[12px] leading-[18px] text-on-surface-muted uppercase tracking-[0.02em]">
-          Owned &amp; Verified by Hand
+        <span className="text-[13px] font-medium text-on-surface-muted">
+          Owned &amp; verified by hand
         </span>
         <ul className="space-y-2.5 text-[14px] leading-[22px] text-on-surface list-disc pl-4 marker:text-primary">
           {humanItems.map((item) => (
@@ -44,13 +44,13 @@ interface EngineeringNoteProps {
 }
 
 export function EngineeringNote({
-  eyebrow = "Engineering Note",
+  eyebrow = "Engineering note",
   title,
   children,
 }: EngineeringNoteProps) {
   return (
     <section className="bg-surface-tinted border border-outline rounded-[10px] p-6 md:p-8 flex flex-col gap-3 my-4">
-      <span className="font-mono text-[12px] leading-[18px] text-on-surface-muted uppercase tracking-[0.02em]">
+      <span className="text-[13px] font-medium text-on-surface-muted">
         {eyebrow}
       </span>
       <h3 className="text-[18px] font-semibold leading-6 tracking-[-0.005em] text-on-surface">
@@ -76,16 +76,16 @@ export function BenchmarkTable({ rows = [] }: { rows?: BenchmarkRow[] }) {
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="border-b border-outline bg-surface">
-            <th className="py-3 px-4 font-mono text-[12px] font-medium text-on-surface-muted uppercase">
+            <th className="py-3 px-4 text-[13px] font-medium text-on-surface-muted">
               Cap
             </th>
-            <th className="py-3 px-4 font-mono text-[12px] font-medium text-on-surface-muted uppercase">
+            <th className="py-3 px-4 text-[13px] font-medium text-on-surface-muted">
               Measured
             </th>
-            <th className="py-3 px-4 font-mono text-[12px] font-medium text-on-surface-muted uppercase">
+            <th className="py-3 px-4 text-[13px] font-medium text-on-surface-muted">
               Delta
             </th>
-            <th className="py-3 px-4 font-mono text-[12px] font-medium text-on-surface-muted uppercase">
+            <th className="py-3 px-4 text-[13px] font-medium text-on-surface-muted">
               Environment
             </th>
           </tr>

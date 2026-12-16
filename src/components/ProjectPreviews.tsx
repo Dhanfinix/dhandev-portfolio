@@ -29,6 +29,8 @@ function SlowDownPreview({ compact }: { compact?: boolean }) {
             alt="Slow Down Android app active at 384 kbps throttling pace"
             width={323}
             height={720}
+            priority
+            fetchPriority="high"
             className="w-full h-auto rounded-[14px] block"
           />
         </div>
@@ -78,6 +80,8 @@ function KonekinPreview({ compact }: { compact?: boolean }) {
             alt="Konekin native macOS menu bar popover showing connected reverse-tether VPN status and ADB tools"
             width={595}
             height={668}
+            priority
+            fetchPriority="high"
             className="w-full h-auto rounded-[6px] block"
           />
         </div>
@@ -97,6 +101,8 @@ function KonekinPreview({ compact }: { compact?: boolean }) {
             alt="Konekin native macOS menu bar popover showing connected reverse-tether VPN status and ADB tools"
             width={595}
             height={668}
+            priority
+            fetchPriority="high"
             className="w-full h-auto rounded-[6px] block"
           />
         </div>
@@ -136,6 +142,8 @@ function WorksheetPreview({ compact }: { compact?: boolean }) {
           alt="Worksheet Studio editor showing Grade 10 Physics GLB A4 canvas with vector diagrams, AI verification badge, and right-side question inspector"
           width={1024}
           height={606}
+          priority={compact}
+          fetchPriority={compact ? "high" : undefined}
           className="w-full h-auto block"
         />
       </div>
@@ -156,6 +164,8 @@ function SukunPreview({ compact }: { compact?: boolean }) {
             alt="Sukun Android app home screen with Hijri date, prayer countdown, and volume controls"
             width={487}
             height={1024}
+            priority
+            fetchPriority="high"
             className="w-full h-auto block"
           />
         </div>

@@ -22,25 +22,25 @@ export const siteConfig = {
   workflowSteps: [
     {
       number: "01",
-      title: "Architecture & Constraints First",
+      title: "Architecture and constraints first",
       description:
         "Define system boundaries, OS permissions, data flow, and failure modes before prompting.",
     },
     {
       number: "02",
-      title: "Directed Agentic Implementation",
+      title: "Directed agentic implementation",
       description:
         "Use AI coding agents for rapid scaffolding, cross-platform translation, and iterative builds.",
     },
     {
       number: "03",
-      title: "Human-in-the-Loop Debugging",
+      title: "Human-in-the-loop debugging",
       description:
         "Step in where models break down: Android Doze limits, VpnService TCP flow control, cross-midnight alarms, and print-export resilience.",
     },
     {
       number: "04",
-      title: "Verification & Release",
+      title: "Verification and release",
       description:
         "Real-device benchmarking, automated test suites, and clean production packaging.",
     },

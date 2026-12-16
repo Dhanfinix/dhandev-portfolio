@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { WorkSlug } from "@/lib/work";
 
 interface GalleryItem {
@@ -198,12 +198,44 @@ const GALLERIES: Record<WorkSlug, GalleryConfig> = {
 export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
   const config = GALLERIES[slug];
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const isOpen = activeIndex !== null;
+
+  const openPreview = useCallback((index: number) => {
+    lastTriggerRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    setActiveIndex(index);
+  }, []);
+
+  const closePreview = useCallback(() => {
+    setActiveIndex(null);
+    const trigger = lastTriggerRef.current;
+    if (trigger) {
+      requestAnimationFrame(() => trigger.focus());
+    }
+  }, []);
 
   useEffect(() => {
-    if (activeIndex === null) return;
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setActiveIndex(null);
+        event.preventDefault();
+        closePreview();
       } else if (event.key === "ArrowRight") {
         setActiveIndex((prev) =>
           prev === null ? null : (prev + 1) % config.items.length
@@ -214,11 +246,25 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
             ? null
             : (prev - 1 + config.items.length) % config.items.length
         );
+      } else if (event.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, config.items.length]);
+  }, [isOpen, config.items.length, closePreview]);
 
   const activeItem = activeIndex !== null ? config.items[activeIndex] : null;
 
@@ -226,8 +272,8 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
     <section className="max-w-[1000px] mx-auto px-6 md:px-8 pb-16">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
         <div>
-          <span className="font-mono text-[12px] text-on-surface-muted uppercase">
-            Verified UI Captures ({config.items.length})
+          <span className="text-[13px] text-on-surface-muted">
+            Verified UI captures ({config.items.length})
           </span>
           <h2 className="font-display text-[28px] md:text-[32px] leading-[36px] text-primary">
             {config.heading}
@@ -247,9 +293,9 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
                   <figure key={item.src} className="flex flex-col gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setActiveIndex(index)}
+                      onClick={() => openPreview(index)}
                       aria-label={`Inspect screenshot: ${item.caption}`}
-                      className="group block w-full text-left rounded-[10px] border border-outline bg-surface-paper overflow-hidden hover:border-primary transition-colors duration-[180ms]"
+                      className="group block w-full text-left rounded-[10px] border border-control-border bg-surface-paper overflow-hidden hover:border-primary active:opacity-90 transition-colors duration-[180ms]"
                     >
                       <Image
                         src={item.src}
@@ -282,9 +328,9 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
                   <figure key={item.src} className="flex flex-col gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setActiveIndex(index)}
+                      onClick={() => openPreview(index)}
                       aria-label={`Inspect screenshot: ${item.caption}`}
-                      className="group block w-full text-left rounded-[10px] border border-outline bg-surface-paper overflow-hidden hover:border-primary transition-colors duration-[180ms]"
+                      className="group block w-full text-left rounded-[10px] border border-control-border bg-surface-paper overflow-hidden hover:border-primary active:opacity-90 transition-colors duration-[180ms]"
                     >
                       <Image
                         src={item.src}
@@ -314,12 +360,12 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
               <figure key={item.src} className="flex flex-col gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => openPreview(index)}
                   aria-label={`Inspect screenshot: ${item.caption}`}
                   className={
                     item.framed
-                      ? "block w-full rounded-[12px] border border-outline bg-surface-paper p-1.5 overflow-hidden hover:border-primary transition-colors duration-[180ms]"
-                      : "block w-full rounded-[12px] overflow-hidden hover:opacity-95 transition-opacity duration-[180ms]"
+                      ? "block w-full rounded-[12px] border border-control-border bg-surface-paper p-1.5 overflow-hidden hover:border-primary active:opacity-90 transition-colors duration-[180ms]"
+                      : "block w-full rounded-[12px] border border-control-border overflow-hidden hover:border-primary active:opacity-90 transition-colors duration-[180ms]"
                   }
                 >
                   <Image
@@ -348,11 +394,12 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Screenshot preview: ${activeItem.caption}`}
+          aria-labelledby="lightbox-caption"
           className="fixed inset-0 z-50 bg-on-surface/85 flex items-center justify-center p-4 md:p-8"
-          onClick={() => setActiveIndex(null)}
+          onClick={closePreview}
         >
           <div
+            ref={dialogRef}
             className="bg-surface border border-outline rounded-[10px] max-w-[1040px] w-full max-h-[90vh] flex flex-col overflow-hidden"
             onClick={(event) => event.stopPropagation()}
           >
@@ -361,7 +408,10 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
                 <span className="font-mono text-[12px] text-on-surface-muted">
                   {activeIndex + 1} / {config.items.length}
                 </span>
-                <p className="text-[14px] font-medium text-on-surface truncate">
+                <p
+                  id="lightbox-caption"
+                  className="text-[14px] font-medium text-on-surface truncate"
+                >
                   {activeItem.caption}
                 </p>
               </div>
@@ -375,7 +425,7 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
                         config.items.length
                     )
                   }
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-control-border bg-surface-paper text-on-surface hover:border-primary hover:text-primary"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-control-border bg-surface-paper text-on-surface hover:border-primary hover:text-primary active:bg-surface-tinted transition-colors duration-[180ms]"
                 >
                   <svg
                     width="18"
@@ -398,7 +448,7 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
                   onClick={() =>
                     setActiveIndex((activeIndex + 1) % config.items.length)
                   }
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-control-border bg-surface-paper text-on-surface hover:border-primary hover:text-primary"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-control-border bg-surface-paper text-on-surface hover:border-primary hover:text-primary active:bg-surface-tinted transition-colors duration-[180ms]"
                 >
                   <svg
                     width="18"
@@ -416,10 +466,11 @@ export function ScreenshotGallery({ slug }: { slug: WorkSlug }) {
                   </svg>
                 </button>
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   aria-label="Close preview"
-                  onClick={() => setActiveIndex(null)}
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-control-border bg-surface-paper text-on-surface hover:border-primary hover:text-primary"
+                  onClick={closePreview}
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-control-border bg-surface-paper text-on-surface hover:border-primary hover:text-primary active:bg-surface-tinted transition-colors duration-[180ms]"
                 >
                   <svg
                     width="18"

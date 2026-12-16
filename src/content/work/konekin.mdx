@@ -4,7 +4,7 @@ order: 2
 number: "02"
 title: "Konekin"
 meta: "macOS & Android · Reverse Tethering · USB"
-summary: "A native macOS menu bar app written in Swift that shares a Mac's internet connection directly to Android devices over USB, wrapping Gnirehtet for frictionless development."
+summary: "A native macOS menu bar app written in Swift that shares a Mac's internet connection directly to Android devices over USB, wrapping Gnirehtet without terminal babysitting."
 architectureLine: "Native Swift AppKit process supervisor (GnirehtetManager) bundling adb + gnirehtet.jar inside the .app bundle with orphaned-process detection and ADB recovery."
 platform: "macOS 11+ (Swift) · Android USB"
 role: "AI Orchestrator & Engineer (dhandev)"
@@ -16,12 +16,12 @@ primaryExternalLink:
 secondaryExternalLink:
   label: "GitHub Repo"
   href: "https://github.com/Dhanfinix/Konekin"
-heroEyebrow: "NATIVE MACOS PROCESS SUPERVISION"
+heroEyebrow: "Native macOS process supervision"
 heroHeading: "Share Mac internet to Android over USB"
 heroDescription: "Gnirehtet solves USB reverse tethering well, but babysitting CLI commands and stuck ADB daemons slows down mobile debugging. Konekin wraps it in a native Swift macOS menu bar supervisor with bundled binaries, auto-connect, and privacy guards."
-heroSpecLeftLabel: "PROCESS MODEL"
+heroSpecLeftLabel: "Process model"
 heroSpecLeftValue: "Swift Foundation.Process + pgrep guard"
-heroSpecRightLabel: "PACKAGING"
+heroSpecRightLabel: "Packaging"
 heroSpecRightValue: "Self-contained Konekin_Installer.dmg"
 ---
 
@@ -40,10 +40,10 @@ Konekin is a lightweight, zero-Electron native Swift AppKit app built and packag
 ### Process Supervision & Bundled Dependencies (`GnirehtetManager.swift`)
 Rather than requiring users to install Homebrew `adb` or configure shell `PATH` variables, `Konekin.app` embeds `adb`, `gnirehtet.jar`, and `gnirehtet.apk` directly inside `Bundle.main.resourcePath`:
 
-- **Isolated Environment Injection:** When `start(serial:)` spawns `/usr/bin/java -jar gnirehtet.jar run [serial]` via `Foundation.Process`, it sets `currentDirectoryURL` to the bundle's `Resources/` directory (so Gnirehtet locates `gnirehtet.apk` automatically) and injects both `ADB=<bundle>/adb` and the bundled `adb` directory into the child process's `PATH`.
-- **Clean Device Discovery (`getDevices()`):** Executes bundled `adb devices -l`, filters for authorized `device` entries, explicitly excludes `emulator-*` serials (which already share host networking), and parses `model:` tokens into human-readable device names (`Pixel_4` to `Pixel 4`).
-- **Dual-Layer Running State & Orphan Detection:** `isRunning` checks both the local `Process` reference *and* falls back to `/usr/bin/pgrep -f gnirehtet.jar` so the menu bar reflects real system state even if a previous relay survived a crash. Calling `start()` always invokes `stop()` with a brief settle window (`0.5s`) before launching a new relay to avoid port collisions.
-- **UI & Safety Layer:** `AppDelegate.swift` drives the menu bar state and ADB Tools submenu (restart/kill ADB server), while `NotificationManager.swift` and `TutorialWindow.swift` surface first-run USB debugging steps and an explicit privacy warning dialog before routing phone traffic over corporate or public networks.
+- When `start(serial:)` spawns `/usr/bin/java -jar gnirehtet.jar run [serial]` via `Foundation.Process`, it sets `currentDirectoryURL` to the bundle's `Resources/` directory (so Gnirehtet finds `gnirehtet.apk` automatically) and injects both `ADB=<bundle>/adb` and the bundled `adb` directory into the child process's `PATH`.
+- `getDevices()` runs bundled `adb devices -l`, filters for authorized `device` entries, excludes `emulator-*` serials (which already share host networking), and parses `model:` tokens into readable device names (`Pixel_4` to `Pixel 4`).
+- `isRunning` checks both the local `Process` reference *and* `/usr/bin/pgrep -f gnirehtet.jar`, so the menu bar reflects real system state even if a previous relay survived a crash. Calling `start()` always invokes `stop()` with a `0.5s` settle window before launching a new relay to avoid port collisions.
+- `AppDelegate.swift` drives the menu bar state and ADB Tools submenu (restart/kill ADB server), while `NotificationManager.swift` and `TutorialWindow.swift` surface first-run USB debugging steps and a privacy warning dialog before routing phone traffic over corporate or public networks.
 
 ### Architectural Trade-offs
 Wrapping `gnirehtet.jar` with system `/usr/bin/java` instead of embedding a 150 MB JRE or rewriting the reverse-tethering TCP/UDP relay in Swift keeps `Konekin_Installer.dmg` compact and inherits Genymobile's battle-tested relay protocol, at the explicit cost of requiring Java on macOS.

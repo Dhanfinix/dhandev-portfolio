@@ -1,0 +1,74 @@
+---
+slug: "worksheet"
+order: 3
+number: "03"
+title: "Worksheet Studio"
+meta: "Web · AI Generation · Bank Soal"
+summary: "A K-12 (SD to SMA) worksheet studio combining a multi-stage AI reliability pipeline with a structured Bank Soal question bank, 609 vector diagrams, and print-ready A4 PDF export."
+architectureLine: "Code-first AI reliability pipeline (3-attempt repair ladder + Zod export gate), single-document undo store, TipTap/KaTeX/MathLive, PostgreSQL, and multi-page A4 PDF export."
+platform: "Web · React 19 · TypeScript · PostgreSQL"
+role: "Solo Engineer (dhandev)"
+architectureShort: "3-Stage LLM Ladder · Gate · TipTap · jsPDF"
+identifier: "worksheet.dhandev.tech"
+primaryExternalLink:
+  label: "Open Live App"
+  href: "https://worksheet.dhandev.tech/"
+heroEyebrow: "RELIABLE AI DOCUMENT PIPELINE"
+heroHeading: "Code-first verification, AI-second generation"
+heroDescription: "Teachers do not want to copy-paste broken LaTeX out of a chat window. Worksheet Studio treats LLM output as untrusted input: every question passes through a 3-attempt repair ladder, deterministic math/schema checks, and an export gate before hitting A4 PDF."
+heroSpecLeftLabel: "RELIABILITY PIPELINE"
+heroSpecLeftValue: "3-attempt ladder + programmatic gate"
+heroSpecRightLabel: "VERIFICATION"
+heroSpecRightValue: "135+ Vitest + PGlite + Playwright"
+---
+
+## 1. The Problem & Product Insight
+
+Generating Indonesian K-12 (SD to SMA) practice sheets with a raw chat interface fails at the last mile: formatting collapses when pasted into Word, math equations break into raw LaTeX, answer keys drift out of sync with shuffled options, and silent hallucinations slip into printouts.
+
+Worksheet Studio follows a strict product rule defined in `SPEC-v2.md`: **from topic to print-ready PDF in 2 clicks, with zero fake placeholder questions.** If an item fails generation or verification, it surfaces transparently with the reason and a one-click retry rather than silently injecting filler.
+
+## 2. System Architecture
+
+The system is split into four explicit layers so UI editing, AI generation, data persistence, and A4 pagination remain decoupled:
+
+<ArchitectureDiagram slug="worksheet" />
+
+### A. 3-Attempt AI Reliability Ladder (`src/lib/pipeline/`)
+Instead of asking an LLM to emit an entire 25-question worksheet in one fragile completion, `createPipeline()` plans explicit slots (`plan.ts`) and generates items in parallel (`parallelism: 3`, `30s` per-item abort timeout) using constrained JSON (`responseSchema`):
+
+1. **Provider Schema Fallback (`vite-llm-proxy.ts`):** Uses native `response_format{schema}` on Gemini and `json_schema` on OpenAI-compatible endpoints; on HTTP 400 it automatically degrades to `json_object`, then plain text parsed through `jsonRepair.ts`.
+2. **Cooling Retry Ladder (max 3 calls per item):** Temperature cools from `0.35` to `0.2` to `0.1`:
+   - **Attempt 1:** Standard constrained prompt with `ctx.avoid` to prevent duplicate stems.
+   - **Attempt 2:** Re-prompts with exact programmatic validation failure messages attached.
+   - **Attempt 3:** Field-level repair (`repair.ts`) that patches only failing fields back into the previous item instead of regenerating from scratch.
+3. **Deterministic Post-Processing (Code-First):** Before any AI QA pass runs, code coerces shapes (`coerceItem`), shuffles MCQ options while keeping the answer key synced, recomputes arithmetic answers, and validates KaTeX expressions (`runLocalProgrammaticChecks`).
+
+### B. Export Gate & Scoped Regeneration (`gate.ts`)
+`pipeline.gate(doc)` runs across every section and question before save or PDF export, returning typed `GateIssue` pointers (`sectionIdx`, `questionIdx`, `questionId`, `path`). If `gate(doc).ok === false`, export is locked until issues are resolved. Teachers can fix a single question via the right-hand inspector or `@`-mention assistant (`regenerateItem`) without disturbing the rest of the sheet; if regeneration fails, the original question is preserved intact.
+
+### C. Document Store, Bank Soal & 609-Asset Gallery
+- **Single-Document Store:** All edits (TipTap rich text, MathLive/KaTeX formulas, drag reordering, AI edits) flow through named undoable actions with autosave and version snapshots.
+- **Bank Soal & Illustration Gallery:** PostgreSQL (`pg`) with Supabase Storage serves curated K-12 questions and 609 searchable physics/science vector diagrams (many configurable), paired with `bankLocalFallback.ts` so browsing stays functional if the database is unreachable.
+- **Deterministic A4 Pagination & Export:** Multi-page sheets apply CSS named page `@page multi` (`10mm` top/bottom margins on pages 2+) via `useMarkMultiPageSheetsForPrint`, supporting separate **Student Sheet** (`Lembar Siswa`) and **Teacher Key** (`Kunci Guru`) exports via `jsPDF` and `html-to-image`.
+
+## 3. AI-Assisted Workflow
+
+<WorkflowComparison
+  aiItems={[
+    "Building the modular pipeline (plan.ts, repair.ts, gate.ts), TipTap/MathLive editor panels, and 609-asset gallery UI.",
+    "Writing 135+ Vitest unit/pipeline tests (with injectable CallLlmFn fakes), PGlite DB tests, and Playwright E2E specs.",
+    "Iterating on A4 print pagination via a dedicated paging-playground.tsx harness."
+  ]}
+  humanItems={[
+    "Authoring binding architectural specs (SPEC-v2.md): code-first checks, zero placeholder questions, and 2-click PDF flow.",
+    "Designing the 3-attempt cooling repair ladder and non-destructive regenerateItem rollback semantics.",
+    "Hardening production edges: Supabase Storage asset verification, CDN stall resilience during PDF export, and automated WCAG contrast checks (npm run test:contrast)."
+  ]}
+/>
+
+<EngineeringNote title="Where Export Pipelines Break: Stalled CDN Assets & Multi-Page Margins">
+  Two real production defects surfaced once teachers exported real multi-page physics worksheets:
+  1. **Stalled CDN Assets:** Client-side `html-to-image` + `jsPDF` export hung when a single external gallery image stalled. Moving built-in illustrations to verified Supabase Storage paths and adding stall-safe fallback handling ensured A4 PDF export completes even if a CDN request degrades.
+  2. **Page 2+ Margin Collapse:** Single-page and multi-page print sheets behaved differently under browser print pagination. Introducing a dedicated `multi` CSS named page on `beforeprint` plus a title-plus-next-block merge rule in the PDF slicer eliminated orphaned section headings and cramped top margins on pages 2 through 8.
+</EngineeringNote>

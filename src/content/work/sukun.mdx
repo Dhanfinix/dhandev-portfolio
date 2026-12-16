@@ -1,0 +1,70 @@
+---
+slug: "sukun"
+order: 4
+number: "04"
+title: "Sukun"
+meta: "Android · Background Scheduling · DND"
+summary: "A published Android utility that automatically silences your phone during prayer times and restores ringer state afterward, with per-prayer durations and Jumu'ah automation."
+architectureLine: "Kotlin + Jetpack Compose M3, MVVM + Clean Architecture, rolling 24-hour AlarmManager scheduler, goAsync() BroadcastReceiver, Room cache, and DataStore."
+platform: "Android · Kotlin · Jetpack Compose"
+role: "Solo Engineer (dhandev)"
+architectureShort: "Rolling 24h AlarmManager · goAsync · Room"
+identifier: "dhanfinix.android.sukun · v1.2.0"
+primaryExternalLink:
+  label: "Google Play Store"
+  href: "https://play.google.com/store/apps/details?id=dhanfinix.android.sukun"
+secondaryExternalLink:
+  label: "GitHub Repo"
+  href: "https://github.com/Dhanfinix/Sukun"
+heroEyebrow: "EXACT ANDROID BACKGROUND SCHEDULING"
+heroHeading: "Quiet reliability across reboots and midnight rollovers"
+heroDescription: "Auto-silencing a phone sounds simple until Android Doze mode, cross-midnight restore times, device reboots, and manual silence overrides collide. Sukun uses a rolling 24-hour AlarmManager state machine shipped on Google Play."
+heroSpecLeftLabel: "PACKAGE & RELEASE"
+heroSpecLeftValue: "dhanfinix.android.sukun (v1.2.0)"
+heroSpecRightLabel: "SCHEDULING MODEL"
+heroSpecRightValue: "Exact AlarmManager + goAsync()"
+---
+
+## 1. The Problem & Product Insight
+
+Forgetting to silence a phone before entering a mosque causes awkward interruptions, while forgetting to turn sound back on afterward causes missed calls. Sukun automates both sides cleanly: it fetches location-based prayer schedules, silences or switches the phone to vibrate at prayer time, and restores the exact prior ringer volume when the window ends.
+
+It supports per-prayer custom durations (for example, 60 minutes for Jumu'ah and 15 minutes for Fajr), automatically swaps Dhuhr for Jumu'ah on Fridays, displays localized Hijri dates, and provides home screen widgets with a transparent manual silence overlay.
+
+## 2. System Architecture
+
+Sukun follows MVVM + Clean Architecture in Kotlin and Jetpack Compose (Material 3), designed around one core invariant: **prayer silence must fire at the exact minute even when the device is asleep in Doze mode.**
+
+<ArchitectureDiagram slug="sukun" />
+
+### Why `AlarmManager` + `goAsync()` Over `WorkManager`
+`WorkManager` is great for deferrable syncs, but Android batches and delays WorkManager jobs under Doze mode and aggressive battery optimization, which would silence a phone 10 minutes *after* prayer starts. Instead, `worker/` implements a dedicated exact-alarm pipeline:
+
+- **Rolling 24-Hour Window (`SilenceScheduler.kt`):** `scheduleAll()` takes both `prayersToday` and `prayersTomorrow` from the Room cache, clears existing intents via `cancelAll()`, and schedules the *next* occurrence of each enabled prayer as a paired `ACTION_START_SILENCE` (at adhan time) and `ACTION_STOP_SILENCE` (at `adhan + custom duration`), plus optional pre-prayer reminders (`ACTION_SHOW_REMINDER`).
+- **Doze-Safe Execution (`SilenceReceiver.kt`):** Triggered directly by `AlarmManager`, `SilenceReceiver` calls `BroadcastReceiver.goAsync()` and dispatches onto `Dispatchers.IO` to read `DataStore` preferences, verify Do Not Disturb policy permissions (guarding against permissions revoked *after* scheduling), apply `AudioManager` / DND transitions, and finish cleanly inside `finally { pendingResult.finish() }`.
+- **Lifecycle Survival (`BootReceiver.kt` & `MidnightReceiver.kt`):** Android wipes scheduled alarms on reboot. `BootReceiver` and `MidnightReceiver` share `PrayerName.filterByDay()` to re-arm schedules cleanly across restarts and day boundaries, including automatic Friday Dhuhr-to-Jumu'ah substitution.
+- **Widget & Overlay Integration (`SilenceWidget.kt`, `ManualSilenceOverlayActivity.kt`):** The home screen widget reads `silenceEndTime` and `appTheme` directly from `UserPreferences` (`DataStore`) to display remaining minutes and matching light/dark colors, launching a transparent Compose bottom-sheet activity (`ManualSilenceOverlayActivity`) for one-tap manual silence that auto-finishes once `isSukunActive` flips true.
+
+## 3. AI-Assisted Workflow
+
+Sukun was co-developed with **Antigravity** from initial prototype through Google Play release `v1.2.0`, combining rapid Compose UI/widget iteration with hands-on Android lifecycle debugging.
+
+<WorkflowComparison
+  aiItems={[
+    "Jetpack Compose Material 3 screens, onboarding flow, home screen widgets, and light/dark theme palettes.",
+    "Room entities, DataStore preference repositories, and Retrofit + Gson Aladhan API integration.",
+    "GitHub Actions CI/CD release pipeline and multi-language Play Store release note sync."
+  ]}
+  humanItems={[
+    "Choosing exact AlarmManager + goAsync() over WorkManager to survive Android Doze mode.",
+    "Auditing PendingIntent lifecycles across boot, midnight rollover, cross-midnight restores, and manual overrides.",
+    "Unifying notification IDs, verifying 'Volumes Restored' transitions on real devices, and Play Store permission compliance."
+  ]}
+/>
+
+<EngineeringNote title="Where Background Scheduling Broke: Cross-Midnight Restores & Duplicate Alarms">
+  Real-world Android alarm bugs rarely show up in a 5-minute demo. During production hardening for v1.2.0, three subtle scheduling defects surfaced in the alarm coordinator and had to be fixed directly in `worker/`:
+  1. **Cross-Midnight Rollover:** Restore windows failed when a late silence duration crossed `00:00`, requiring explicit next-day calculation inside `scheduleRestoreOnly`.
+  2. **Duplicate Midnight Resets:** Repeated midnight reset scheduling could leave duplicate triggers; deduplicating with `PendingIntent.FLAG_NO_CREATE` and adding null-safety on `timesMap` logging eliminated ghost alarms.
+  3. **Manual Override Ordering:** `cancelAll()` had to cancel manual restore alarms *before* prayer alarms so cancelling an active manual silence session would never leave a stale restore trigger behind.
+</EngineeringNote>

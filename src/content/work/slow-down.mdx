@@ -1,0 +1,85 @@
+---
+slug: "slow-down"
+order: 1
+number: "01"
+title: "Slow Down"
+meta: "Android · Local VpnService · Screen Time"
+summary: "An Android screen time reducer that slows down internet speed to 2G or dial-up levels when you doom scroll, creating calm behavioral friction without root access."
+architectureLine: "Two-module Kotlin architecture (:app + :throttle) with a custom userspace TCP/IP relay, TokenBucket flow control, and 22 pure-Kotlin engine tests."
+platform: "Android 8.0+ (minSdk 26) · Kotlin · Compose"
+role: "Solo Engineer (dhandev)"
+architectureShort: "Local VpnService · RelayEngine · TokenBucket"
+identifier: "v1.0.0 · 2.5 MB R8 APK"
+primaryExternalLink:
+  label: "GitHub Repo"
+  href: "https://github.com/Dhanfinix/slow-down"
+secondaryExternalLink:
+  label: "Download v1.0.0 APK"
+  href: "https://github.com/Dhanfinix/slow-down/releases/tag/v1.0.0"
+heroEyebrow: "USERSPACE TCP/IP TRAFFIC SHAPING"
+heroHeading: "Bring dial-up back, on purpose"
+heroDescription: "Instead of hard-locking distracting apps, Slow Down routes watched app traffic through a local TUN interface and shapes TCP throughput via TokenBucket backpressure. Feeds still load, just slowly enough to break automatic scrolling."
+heroSpecLeftLabel: "HARDWARE ACCURACY"
+heroSpecLeftValue: "383.6 kbps at 384 kbps cap (-0.1%)"
+heroSpecRightLabel: "VERIFICATION"
+heroSpecRightValue: "42 JVM tests + Moto g67 5G LTE run"
+---
+
+## 1. The Problem & Product Insight
+
+Most Android screen-time apps rely on binary lockouts: once a timer expires, a full-screen overlay blocks the app. In practice, users override the blocker the moment they need one piece of information.
+
+Slow Down started from a real commute observation: a slow mobile connection naturally makes endless feeds boring, so you look up. Built for the Kiroween 2026 hackathon (Resurrection category), the app revives dial-up and 2G speeds as a calm digital wellbeing tool. No root, no account, and no remote server; settings and usage stats stay on-device in DataStore.
+
+## 2. System Architecture
+
+The project enforces a strict two-module Gradle boundary (`:app` depends on `:throttle`, and only `ThrottleCoordinator` calls the engine) so packet handling is testable on the JVM without an Android device:
+
+- **`:app` (UI & Doom-Scroll Detection):** Jetpack Compose (Material 3 Expressive), DataStore preferences, `DoomScrollDetector` (pure Kotlin), `WatchEngine`, `ThrottleCoordinator`, and `WatcherService` polling `UsageStatsManager` every 15 seconds.
+- **`:throttle` (Zero-UI Android Library, `com.slowdown.throttle`):** Exposes a clean `ThrottleController` interface (`StateFlow<ThrottleState>`, `start(ThrottleConfig)`, `stop()`, `updateSpeed(kbps)`) backed by `SlowDownVpnService` and a custom userspace TCP/IP relay (`core/` + `engine/`).
+
+<ArchitectureDiagram slug="slow-down" />
+
+### How the Userspace Relay Shapes Traffic (`core/` + `engine/`)
+When a watched app crosses the configured limit (5 to 120 minutes), `SlowDownVpnService` scopes the tunnel via `addAllowedApplication()` (or excludes Slow Down itself for whole-device mode, respecting Android's rule against mixing allowlists and denylists). Raw IPv4 packets enter the TUN descriptor and pass through:
+
+- **`Packets` & `Checksum`:** Pure-Kotlin RFC 1071 checksums, IPv4/TCP/UDP parsing, MSS option parsing (`1360`), and ICMPv6 unreachable generation.
+- **`TcpSession` + `TokenBucket` (Zero-Drop Download):** The engine terminates the app's TCP stack locally (SYN-ACK, duplicate/overlapping segment handling, bidirectional FIN, RST propagation) and opens a `protect()`ed real NIO socket upstream. For downloads, it reads from the upstream socket only when `TokenBucket` has tokens and the app's advertised window has room, leveraging standard TCP flow control to slow the remote server with **zero dropped packets**.
+- **Upload Window Shrinking:** Outbound app payloads drain from a 64 KB buffer at the configured upload rate, shrinking the advertised TCP receive window whenever the buffer fills.
+- **UDP & IPv6 Trade-offs:** Excess UDP packets are dropped so QUIC congestion control backs off naturally (DNS is never throttled). IPv6 is intentionally unrouted so connections fall back immediately to IPv4 without hanging.
+- **Android 14–16 Service Compliance:** Declares `foregroundServiceType="specialUse"` (`vpn_network_throttling`) instead of `systemExempted` (which requires restricted system approval), and handles `onRevoke()` to stop the engine cleanly if the user disconnects VPN from system settings.
+
+## 3. Measured Hardware Benchmarks
+
+Engine accuracy was verified at three layers: pure-Kotlin unit tests (`CoreTest`, `TcpSessionTest`), a real-socket loopback test (`RelayEngineLoopbackTest` on `127.0.0.1` averaging **403.6 kbps** at a 400 kbps cap over 10 s with 504,560 bytes transferred and zero loss), an Android 15 emulator (API 35), and a physical Moto g67 power 5G on Android 16 LTE with Private DNS enabled.
+
+<BenchmarkTable
+  rows={[
+    { target: "400 kbps", measured: "403.6 kbps", delta: "+0.9%", context: "JVM NIO Loopback (10s, 0 loss)" },
+    { target: "128 kbps", measured: "127.0 kbps", delta: "-0.8%", context: "Android 15 Emulator (12s HTTPS)" },
+    { target: "384 kbps", measured: "387.4 kbps", delta: "+0.9%", context: "Android 15 Emulator (12s HTTPS)" },
+    { target: "1024 kbps", measured: "1,012.7 kbps", delta: "-1.1%", context: "Android 15 Emulator (12s HTTPS)" },
+    { target: "384 kbps", measured: "383.6 kbps", delta: "-0.1%", context: "Moto g67 power 5G (Android 16 LTE)" }
+  ]}
+/>
+
+A full YouTube doom-scroll test (5-minute threshold, 1-minute release cooldown) triggered automatically around 5 minutes, scoped exclusively to YouTube's UID, and released 1 to 2 minutes after leaving the app. All 42 JVM unit tests pass (22 in `:throttle`, 20 in `:app`), and the R8-minified release APK ships at 2.5 MB.
+
+## 4. AI-Assisted Workflow
+
+<WorkflowComparison
+  aiItems={[
+    "Compose UI screens for onboarding, speed profiles, stats, and settings.",
+    "Kiro specs, steering documents, and pure-Kotlin unit test scaffolding (CoreTest, TcpSessionTest).",
+    "Initial IPv4/TCP header framing boilerplate and release reports."
+  ]}
+  humanItems={[
+    "Enforcing the :app / :throttle module boundary behind a single ThrottleController contract.",
+    "Choosing TCP flow-control pacing (zero-drop download, 64 KB upload window shrink, QUIC backoff) over naive sleep loops.",
+    "Real-phone verification on Android 16 LTE, specialUse foreground service declaration, R8 signing, and documenting untested OEM limitations."
+  ]}
+/>
+
+<EngineeringNote title="Why Honest Scope Matters on Android Networking">
+  Shipping a local VPN throttle on Android is easy to fake in an emulator and hard to prove on real cellular hardware. Instead of claiming universal OEM stability, the repository explicitly logs what was verified on the Moto g67 power 5G (384 kbps LTE throughput, zero crashes in `logcat -b crash`, clean VPN teardown on Stop) alongside what still needs physical-device validation (OEM battery killers, Wi-Fi handoffs, and boot recovery).
+</EngineeringNote>

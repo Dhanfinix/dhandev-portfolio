@@ -1,0 +1,70 @@
+---
+slug: "konekin"
+order: 2
+number: "02"
+title: "Konekin"
+meta: "macOS & Android · Reverse Tethering · USB"
+summary: "A native macOS menu bar app written in Swift that shares a Mac's internet connection directly to Android devices over USB, wrapping Gnirehtet for frictionless development."
+architectureLine: "Native Swift AppKit process supervisor (GnirehtetManager) bundling adb + gnirehtet.jar inside the .app bundle with orphaned-process detection and ADB recovery."
+platform: "macOS 11+ (Swift) · Android USB"
+role: "AI Orchestrator & Engineer (dhandev)"
+architectureShort: "Swift Process Supervisor · Bundled ADB · Gnirehtet"
+identifier: "Konekin.app · DMG Installer"
+primaryExternalLink:
+  label: "Project Site"
+  href: "https://dhanfinix.github.io/Konekin/"
+secondaryExternalLink:
+  label: "GitHub Repo"
+  href: "https://github.com/Dhanfinix/Konekin"
+heroEyebrow: "NATIVE MACOS PROCESS SUPERVISION"
+heroHeading: "Share Mac internet to Android over USB"
+heroDescription: "Gnirehtet solves USB reverse tethering well, but babysitting CLI commands and stuck ADB daemons slows down mobile debugging. Konekin wraps it in a native Swift macOS menu bar supervisor with bundled binaries, auto-connect, and privacy guards."
+heroSpecLeftLabel: "PROCESS MODEL"
+heroSpecLeftValue: "Swift Foundation.Process + pgrep guard"
+heroSpecRightLabel: "PACKAGING"
+heroSpecRightValue: "Self-contained Konekin_Installer.dmg"
+---
+
+## 1. The Problem & Product Insight
+
+Android developers frequently work where a Mac has reliable Wi-Fi or corporate Ethernet, while test phones lack SIM cards or hit restricted Wi-Fi portals. Genymobile's `gnirehtet` solves reverse tethering over USB, but managing relay processes, device serials, and stuck ADB servers from a terminal adds constant friction.
+
+Konekin turns that CLI workflow into a quiet native macOS menu bar utility: plug in an Android phone with USB Debugging enabled, pick the device (or let auto-connect handle it), accept the privacy notice and Android VPN prompt, and the phone is online through the Mac.
+
+## 2. System Architecture
+
+Konekin is a lightweight, zero-Electron native Swift AppKit app built and packaged via shell scripts (`build.sh` and `distribute.sh`):
+
+<ArchitectureDiagram slug="konekin" />
+
+### Process Supervision & Bundled Dependencies (`GnirehtetManager.swift`)
+Rather than requiring users to install Homebrew `adb` or configure shell `PATH` variables, `Konekin.app` embeds `adb`, `gnirehtet.jar`, and `gnirehtet.apk` directly inside `Bundle.main.resourcePath`:
+
+- **Isolated Environment Injection:** When `start(serial:)` spawns `/usr/bin/java -jar gnirehtet.jar run [serial]` via `Foundation.Process`, it sets `currentDirectoryURL` to the bundle's `Resources/` directory (so Gnirehtet locates `gnirehtet.apk` automatically) and injects both `ADB=<bundle>/adb` and the bundled `adb` directory into the child process's `PATH`.
+- **Clean Device Discovery (`getDevices()`):** Executes bundled `adb devices -l`, filters for authorized `device` entries, explicitly excludes `emulator-*` serials (which already share host networking), and parses `model:` tokens into human-readable device names (`Pixel_4` to `Pixel 4`).
+- **Dual-Layer Running State & Orphan Detection:** `isRunning` checks both the local `Process` reference *and* falls back to `/usr/bin/pgrep -f gnirehtet.jar` so the menu bar reflects real system state even if a previous relay survived a crash. Calling `start()` always invokes `stop()` with a brief settle window (`0.5s`) before launching a new relay to avoid port collisions.
+- **UI & Safety Layer:** `AppDelegate.swift` drives the menu bar state and ADB Tools submenu (restart/kill ADB server), while `NotificationManager.swift` and `TutorialWindow.swift` surface first-run USB debugging steps and an explicit privacy warning dialog before routing phone traffic over corporate or public networks.
+
+### Architectural Trade-offs
+Wrapping `gnirehtet.jar` with system `/usr/bin/java` instead of embedding a 150 MB JRE or rewriting the reverse-tethering TCP/UDP relay in Swift keeps `Konekin_Installer.dmg` compact and inherits Genymobile's battle-tested relay protocol, at the explicit cost of requiring Java on macOS.
+
+## 3. AI-Assisted Workflow
+
+Konekin was built as an intentional experiment in cross-platform AI orchestration using **Antigravity IDE**. Coming primarily from Android engineering, AI-assisted development compressed the jump into native macOS AppKit, `Foundation.Process` supervision, and DMG distribution into a focused build cycle.
+
+<WorkflowComparison
+  aiItems={[
+    "Native Swift AppKit menu bar UI, TutorialWindow, and NotificationManager implementation.",
+    "Process supervision wrappers around bundled adb and gnirehtet.jar in GnirehtetManager.swift.",
+    "Build and DMG packaging scripts (build.sh, distribute.sh) plus the static project landing page."
+  ]}
+  humanItems={[
+    "Product scoping around real Android developer friction: emulator filtering, multi-device switching, and stuck ADB recovery.",
+    "Privacy-first UX: explicit warning dialog explaining traffic visibility on corporate and public networks.",
+    "End-to-end USB hardware verification, ad-hoc signing documentation (xattr -cr), and transparent experimental disclosure."
+  ]}
+/>
+
+<EngineeringNote title="Practical Distribution & Gatekeeper Trade-offs">
+  Unsigned macOS utilities trigger Gatekeeper warnings ("App is damaged") when downloaded from GitHub Releases. Rather than glossing over macOS security mechanics, Konekin documents the exact ad-hoc signing workaround (`xattr -cr /Applications/Konekin.app`), bundles a clean `Konekin_Installer.dmg`, and clearly labels the repository's experimental AI-orchestrated status for developers auditing network tools.
+</EngineeringNote>

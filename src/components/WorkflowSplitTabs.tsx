@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { ArrowRightIcon } from "@/components/Icons";
 import type { WorkSlug } from "@/lib/work";
 
 interface SplitEntry {
   slug: WorkSlug;
   name: string;
-  platform: string;
   aiAccelerated: string;
   humanOwned: string;
   proof: string;
@@ -17,42 +17,34 @@ const SPLITS: SplitEntry[] = [
   {
     slug: "slow-down",
     name: "Slow Down",
-    platform: "Android · Kotlin",
-    aiAccelerated:
-      "Compose M3 screens, Kiro specs, initial IPv4/TCP header framing, and pure-Kotlin test scaffolding.",
+    aiAccelerated: "Compose M3 screens, Kiro specs, and unit test scaffolding.",
     humanOwned:
-      "Strict :app / :throttle module boundary, zero-drop TCP flow-control pacing, Android 16 specialUse compliance, and real-phone LTE benchmarking.",
-    proof: "383.6 kbps measured at 384 kbps cap · 42 JVM tests",
+      ":app/:throttle boundary, zero-drop TCP flow control, and Android 16 LTE benchmarks.",
+    proof: "383.6 kbps measured · 42 JVM tests",
   },
   {
     slug: "konekin",
     name: "Konekin",
-    platform: "macOS · Swift AppKit",
-    aiAccelerated:
-      "Native Swift menu bar popover, TutorialWindow, NotificationManager, and DMG packaging scripts.",
+    aiAccelerated: "Swift menu bar UI, onboarding window, and DMG scripts.",
     humanOwned:
-      "Bundled adb + gnirehtet.jar process supervision, emulator filtering, pgrep orphan recovery, and corporate-network privacy warnings.",
-    proof: "Self-contained Konekin_Installer.dmg · Zero Electron",
+      "Bundled adb + gnirehtet supervision, pgrep orphan guard, and privacy flow.",
+    proof: "Native Swift · Konekin_Installer.dmg",
   },
   {
     slug: "worksheet",
     name: "Worksheet Studio",
-    platform: "Web · React 19 · PostgreSQL",
-    aiAccelerated:
-      "Pipeline modules (plan.ts, repair.ts, gate.ts), TipTap/MathLive editor panels, 609-asset gallery UI, and 135+ Vitest + Playwright specs.",
+    aiAccelerated: "Pipeline modules, TipTap/MathLive UI, and 135+ test specs.",
     humanOwned:
-      "SPEC-v2.md zero-placeholder contract, 3-attempt cooling repair ladder, non-destructive @-mention rollback, and stall-safe A4 PDF export.",
-    proof: "3-stage LLM repair ladder · 135+ automated tests",
+      "3-attempt cooling repair ladder, Zod export gate, and stall-safe A4 PDF slicing.",
+    proof: "609 vector diagrams · 135+ tests",
   },
   {
     slug: "sukun",
     name: "Sukun",
-    platform: "Android · Play Store v1.2.0",
-    aiAccelerated:
-      "Jetpack Compose M3 screens, home widgets, Room + DataStore repositories, and GitHub Actions release sync.",
+    aiAccelerated: "Compose M3 UI, home widgets, Room cache, and CI release notes.",
     humanOwned:
-      "Exact AlarmManager + goAsync() architecture over WorkManager, cross-midnight restore calculation, and FLAG_NO_CREATE duplicate alarm fixes.",
-    proof: "Published on Google Play (dhanfinix.android.sukun)",
+      "Exact AlarmManager + goAsync() over WorkManager and cross-midnight restore fixes.",
+    proof: "Google Play v1.2.0",
   },
 ];
 
@@ -76,16 +68,11 @@ export function WorkflowSplitTabs() {
   };
 
   return (
-    <div className="mt-12 pt-10 border-t border-ink-outline">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div>
-          <p className="font-mono text-[12px] text-clay-on-ink mb-1">
-            Real project split
-          </p>
-          <h3 className="text-[20px] font-semibold leading-7 text-on-ink">
-            Where AI stopped and engineering took over
-          </h3>
-        </div>
+    <div className="mt-10 pt-8 border-t border-ink-outline">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+        <h3 className="text-[18px] font-semibold leading-6 text-on-ink">
+          AI vs. Human split
+        </h3>
 
         <div
           role="tablist"
@@ -125,37 +112,38 @@ export function WorkflowSplitTabs() {
         role="tabpanel"
         id={`panel-${active.slug}`}
         aria-labelledby={`tab-${active.slug}`}
-        className="bg-ink-surface-raised border border-ink-outline rounded-[10px] p-6 md:p-8"
+        className="bg-ink-surface-raised border border-ink-outline rounded-[10px] p-5 md:p-6"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
+          <div className="flex flex-col gap-1.5">
             <span className="font-mono text-[12px] text-sage-on-ink">
-              Accelerated with AI
+              AI accelerated
             </span>
-            <p className="text-[15px] leading-[24px] text-on-ink-muted text-pretty">
+            <p className="text-[15px] leading-[23px] text-on-ink-muted text-pretty">
               {active.aiAccelerated}
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 md:border-l md:border-ink-outline md:pl-8">
+          <div className="flex flex-col gap-1.5 md:border-l md:border-ink-outline md:pl-8">
             <span className="font-mono text-[12px] text-clay-on-ink">
-              Owned &amp; debugged by hand
+              Human owned
             </span>
-            <p className="text-[15px] leading-[24px] text-on-ink text-pretty">
+            <p className="text-[15px] leading-[23px] text-on-ink text-pretty">
               {active.humanOwned}
             </p>
           </div>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-ink-outline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="mt-5 pt-4 border-t border-ink-outline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span className="font-mono text-[12px] text-on-ink-muted">
-            {active.platform} · {active.proof}
+            {active.proof}
           </span>
           <Link
             href={`/work/${active.slug}`}
-            className="text-[13px] font-medium text-clay-on-ink hover:underline underline-offset-4 active:opacity-80 min-h-[44px] inline-flex items-center shrink-0"
+            className="text-[13px] font-medium text-clay-on-ink hover:underline underline-offset-4 active:opacity-80 min-h-[44px] inline-flex items-center gap-1.5 shrink-0"
           >
-            Inspect {active.name} architecture
+            <span>Inspect {active.name}</span>
+            <ArrowRightIcon className="w-4 h-4" />
           </Link>
         </div>
       </div>

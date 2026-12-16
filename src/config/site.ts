@@ -4,10 +4,10 @@ export const siteConfig = {
   githubHandle: "Dhanfinix",
   role: "Software Engineer",
   headline:
-    "Software Engineer building Android, macOS, and web products with AI-assisted workflows.",
-  bio: "I ship under the developer handle dhandev. I use AI coding agents to move fast across platforms while owning system architecture, OS-level constraints, and production debugging.",
+    "AI drafts the code. I own the architecture, OS limits, and production release.",
+  bio: "Android Engineer at EDTS (4 yrs). Shipping Android, macOS, and web tools independently under dhandev.",
   about:
-    "I am a software engineer focused on building calm, systems-level utilities and AI-enabled web products. Publishing independently under dhandev (@Dhanfinix on GitHub) keeps me close to every layer of software delivery, from Android VpnService and AlarmManager internals to native macOS utilities and production web releases.",
+    "Android Engineer at EDTS shipping retail and enterprise apps by day, building calm systems utilities and AI web tools under dhandev (@Dhanfinix) independently.",
   availability: "Open to AI-Assisted Software Development Roles",
   focus: "Android, Systems Utilities, AI Products",
   identityLabel: "dhandev / Dhanfinix",
@@ -22,27 +22,27 @@ export const siteConfig = {
   workflowSteps: [
     {
       number: "01",
-      title: "Architecture and constraints first",
+      title: "Constraints first",
       description:
-        "Define system boundaries, OS permissions, data flow, and failure modes before prompting.",
+        "Lock module boundaries, OS permissions, and failure modes before prompting.",
     },
     {
       number: "02",
-      title: "Directed agentic implementation",
+      title: "Agentic implementation",
       description:
-        "Use AI coding agents for rapid scaffolding, cross-platform translation, and iterative builds.",
+        "Use AI agents for rapid scaffolding, UI iteration, and cross-platform builds.",
     },
     {
       number: "03",
-      title: "Human-in-the-loop debugging",
+      title: "Edge-case debugging",
       description:
-        "Step in where models break down: Android Doze limits, VpnService TCP flow control, cross-midnight alarms, and print-export resilience.",
+        "Take over on Doze alarms, TCP flow control, midnight rollovers, and PDF stalls.",
     },
     {
       number: "04",
-      title: "Verification and release",
+      title: "Real-device verification",
       description:
-        "Real-device benchmarking, automated test suites, and clean production packaging.",
+        "Benchmark on physical hardware, run automated suites, and ship clean packages.",
     },
   ],
 } as const;
